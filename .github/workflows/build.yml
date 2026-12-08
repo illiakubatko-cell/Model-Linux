@@ -1,0 +1,18 @@
+name: Build Model Linux ISO
+on: workflow_dispatch
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - run: pacman -Syu --noconfirm git unzip
+      - uses: actions/checkout@v4
+      - run: unzip -qo ./*.zip
+      - run: cd model-linux && bash build-iso.sh work
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-linux-iso
+          path: model-linux/out/*.iso
+          compression-level: 0

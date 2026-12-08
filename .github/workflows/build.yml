@@ -27,6 +27,9 @@ jobs:
           if [ -d "model-linux" ]; then
             cd model-linux
           fi
+          # The source script renames the linux preset before packages are installed;
+          # remove that premature move. mkarchiso creates the linux-zen preset itself.
+          sed -i '/^mv .*linux\.preset/d' build-iso.sh
           bash build-iso.sh work
 
       - uses: actions/upload-artifact@v4

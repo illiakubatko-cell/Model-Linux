@@ -1,5 +1,6 @@
 name: Build Model Linux ISO
 on: [push, workflow_dispatch]
+
 jobs:
   iso:
     runs-on: ubuntu-latest
@@ -7,12 +8,29 @@ jobs:
       image: archlinux:latest
       options: --privileged
     steps:
-      - run: pacman -Syu --noconfirm git unzip
       - uses: actions/checkout@v4
-      - run: unzip -qo ./*.zip
-      - run: cd model-linux && bash build-iso.sh work
+
+      - name: Prepare Arch packages
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm git unzip base-devel archiso squashfs-tools libisoburn
+
+      - name: Unpack archive
+        run: |
+          ls -la
+          unzip -qo ./*.zip
+          ls -la
+
+      - name: Build ISO
+        run: |
+          if [ -d "model-linux" ]; then
+            cd model-linux
+          fi
+          bash build-iso.sh work
+
       - uses: actions/upload-artifact@v4
         with:
           name: model-linux-iso
-          path: model-linux/out/*.iso
+          path: "**/out/*.iso"
           compression-level: 0
